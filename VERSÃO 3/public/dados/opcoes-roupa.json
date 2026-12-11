@@ -1,0 +1,23 @@
+{
+  "cores": [
+    "Amarelo",
+    "Azul",
+    "Azul-marinho",
+    "Bege",
+    "Branco",
+    "Cinza",
+    "Dourado",
+    "Estampado",
+    "Laranja",
+    "Marrom",
+    "Preto",
+    "Rosa",
+    "Roxo",
+    "Verde",
+    "Verde-claro",
+    "Verde-escuro",
+    "Vermelho",
+    "Vinho"
+  ],
+  "tamanhos": ["PP", "P", "M", "MG", "G", "GG"]
+}

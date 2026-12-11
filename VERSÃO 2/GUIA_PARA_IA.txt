@@ -1,0 +1,52 @@
+ACERVO CIRCOLO - VERSAO 2
+
+ARQUITETURA
+- A interface usa HTML, CSS e JavaScript servidos pelo servidor Node.js local.
+- O arquivo banco.xlsx, localizado nesta pasta, e o banco de dados do aplicativo.
+- ExcelJS le e grava as abas do arquivo. O servidor aceita conexoes somente por 127.0.0.1 e valida Host e Origin.
+- Fotos novas sao comprimidas como JPEG no navegador, salvas em imagens/ e referenciadas por caminho local no Excel.
+- URLs antigas de imagens externas ou do Google Drive continuam sendo preservadas e exibidas quando acessiveis.
+- Roupas continua sendo uma classe especial com cadastro, filtros, pesquisa, disponibilidade, emprestimos, responsaveis e fotos.
+- Classes personalizadas guardam a definicao em _AcervoClasses e cada classe tem sua propria aba de registros.
+
+INICIAR
+1. Instale Node.js (versao LTS recomendada).
+2. Abra o PowerShell nesta pasta VERSAO 2.
+3. Execute npm install uma vez.
+4. Execute npm start.
+5. Abra http://127.0.0.1:4173 no navegador. Mantenha o terminal aberto enquanto usa o sistema.
+6. Para encerrar, use Ctrl+C no terminal.
+
+Nao abra index.html diretamente pelo explorador. A interface precisa do servidor local para consultar e salvar banco.xlsx.
+Se a porta 4173 estiver ocupada, defina outra porta antes de iniciar (por exemplo: $env:PORT=4174; npm start) e abra o endereco correspondente.
+
+BANCO E IMAGENS
+- Na primeira inicializacao, um banco.xlsx ausente ou vazio e criado com as abas Roupas e _AcervoClasses.
+- Uma planilha existente e valida e preservada; o servidor acrescenta somente colunas reservadas ausentes na aba Roupas.
+- Um arquivo nao vazio que nao seja um workbook Excel valido nao e sobrescrito: corrija ou restaure o arquivo antes de iniciar.
+- A aba Roupas tem os campos usados pelo cadastro. IDs sao gerados pelo servidor.
+- _AcervoClasses armazena IDs, nomes, definicoes dos campos e nomes internos das abas dinamicas.
+- As abas de classes personalizadas usam nomes internos gerados; nao renomeie nem apague essas abas manualmente.
+- A pasta imagens/ guarda as fotos novas. Mantenha-a junto com banco.xlsx e inclua ambos nas copias de seguranca.
+- O banco nao incorpora as fotos nas celulas: guarda apenas os caminhos.
+- A planilha Google anterior nao e consultada nem importada automaticamente. Exporte/importe os dados desejados para banco.xlsx antes de depender da nova copia local.
+
+OPERACOES LOCAIS
+- npm start: inicia a interface e a API local em http://127.0.0.1:4173.
+- npm test: executa testes do backend com workbooks temporarios, alem dos testes de interface.
+- O backend oferece leitura, criacao, atualizacao e exclusao de roupas, classes e registros personalizados.
+- Escritas sao serializadas e salvas por arquivo temporario antes de substituir banco.xlsx.
+- O servidor e destinado ao uso local neste dispositivo; nao o exponha na rede nem encaminhe sua porta.
+- Nao ha autenticacao de usuario. A protecao de origem e vinculacao a loopback nao substituem controle de acesso a conta do Windows ou backups.
+
+ESQUEMA DAS CLASSES
+- Tipos de campo suportados: texto, texto_longo, numero, data, selecao e imagem.
+- Cada campo tem identificador, rotulo, tipo e estado obrigatorio/opcional.
+- O servidor valida dados e limites antes de gravar; imagens Base64 de entrada sao limitadas a 2 MB.
+- O nome da classe Roupas e reservado. Nomes de classes personalizadas nao podem se repetir.
+
+TESTES E SEGURANCA DOS DADOS
+- Testes de backend criam arquivos em diretorios temporarios e nunca usam o banco.xlsx de trabalho.
+- Fazer uma copia de seguranca de banco.xlsx e imagens/ antes de alterar manualmente ou atualizar a aplicacao.
+- Nunca apague ou substitua dados locais sem solicitacao explicita.
+- Erros do servidor aparecem no terminal; mensagens da API nao incluem os dados completos do cadastro.

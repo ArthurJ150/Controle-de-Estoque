@@ -1,0 +1,238 @@
+GUIA DE CONTINUIDADE DO PROJETO
+Acervo de Roupas
+
+OBJETIVO DESTE ARQUIVO
+Este documento fornece contexto a outra IA ou pessoa que va continuar o desenvolvimento. Leia este arquivo e confira o estado atual do codigo antes de propor ou realizar alteracoes. O codigo e a fonte de verdade, pois este guia pode ficar desatualizado.
+
+IDIOMA E CONTEXTO DE USO
+- A aplicacao e uma ferramenta interna, em portugues do Brasil, para controlar o acervo de roupas.
+- A interface, mensagens de validacao e instrucoes devem continuar em portugues claro.
+- O usuario pode pedir explicitamente analise sem alteracoes. Respeite essa solicitacao: nao edite codigo quando ele pedir apenas explicacao, estudo ou diagnostico.
+- O usuario valoriza respostas diretas, sem enrolacao, quando solicita uma resposta objetiva.
+
+ESTADO ATUAL DO PROJETO
+- Aplicacao web simples: HTML, CSS e JavaScript no navegador, com Google Apps Script como API e Google Sheets como base de dados.
+- As fotos sao selecionadas por arquivo ou capturadas pela camera, convertidas para JPEG no navegador, enviadas ao Apps Script e armazenadas no Google Drive. A planilha guarda o endereco da imagem, nao os bytes da imagem incorporados na celula.
+- Existe uma tentativa recente de salvar registros pelo formulario que nao apareceu na planilha. As imagens compartilhadas mostraram execucoes do Apps Script doPost com implantacao "Versao 6": uma execucao concluida e uma ainda em execucao; a secao de registros do Cloud nao mostrava logs. A evidencia nao identificou a causa. "Concluido" nao prova que a gravacao foi bem-sucedida, pois doPost captura erros e retorna uma resposta de erro sem necessariamente gerar falha nao tratada.
+- Uma depuracao anterior executou doGet diretamente pelo editor e mostrou evento undefined. Isso e esperado ao chamar uma funcao de endpoint HTTP sem fornecer o evento; nao demonstra falha de envio do formulario.
+- O usuario ja pediu explicitamente que estudos/diagnosticos fossem feitos sem alterar o codigo. Confirme o escopo antes de editar quando o pedido nao deixar clara a intencao.
+- Em 25/10/2026, o usuario autorizou aplicar as correcoes locais. Foram ajustados retorno de respostas entre iframes, verificacao de origem/janela/requestId, tempos de espera, recarga da lista, mensagens de falha e busca de IDs formatados. O doPost agora registra acao, etapa e duracao sem dados do cadastro. A publicacao no Apps Script e a validacao na planilha real continuam sendo passos externos; testes locais nao comprovam que a implantacao ativa foi atualizada.
+- O usuario confirmou a mensagem "Tempo esgotado ao salvar" e ausencia da alteracao diretamente na planilha. A captura mais recente mostrava doGet, nao doPost. A causa da falha na implantacao real ainda nao foi comprovada; o erro de retorno pode esconder uma falha do servidor, mas nao explica sozinho a ausencia de gravacao.
+- Em 27/10/2026, o salvamento de fotos foi alterado para criar os arquivos diretamente na pasta indicada por PASTA_IMAGENS_ID, em scripts/AppsScript.gs. Configurar esse ID antes de publicar. Os testes usam somente uma pasta ficticia; o destino e as permissoes reais ainda precisam ser validados no Google Drive.
+- Depois de uma tentativa com erro "Acesso negado: DriveApp.", o usuario confirmou que uma imagem nova apareceu na pasta. Isso indica criacao bem-sucedida e falha posterior; no codigo local, setSharing era a etapa seguinte que ainda podia interromper a gravacao. O compartilhamento por link agora e tentado, mas sua recusa gera aviso sem impedir salvar a URL e o registro. A causa exata na implantacao ativa ainda depende de conferir a versao e os logs.
+- O usuario confirmou que os registros passaram a ser salvos, mas apresentou falha na listagem: timeout de bloqueio no servidor e ReferenceError do callback JSONP no navegador. O codigo local foi ajustado para leitura comum sem bloqueio/escrita, migracao de IDs ausentes com bloqueio curto, receptor JSONP permanente para ignorar respostas tardias e preservacao da lista em memoria quando uma consulta falha. Os dois arquivos precisam ser publicados para validar no ambiente real.
+- Para uma foto que nao aparecia, o usuario confirmou acesso em janela anonima. A consulta de diagnostico mostrou que a pagina /file/d/.../view devolve HTML e que uc?export=view pode negar requisicoes incorporadas de imagem com HTTP 403. A miniatura do mesmo arquivo devolveu JPEG com HTTP 200 usando cabecalhos de imagem e sem Referer. O frontend agora usa miniatura, alternativa e referrerPolicy=no-referrer, inclusive na previa da edicao. A verificacao foi feita sem alterar arquivo ou permissoes do Drive; a exibicao no site publicado precisa ser conferida apos atualizar o frontend.
+
+ESTRUTURA DE ARQUIVOS
+- index.html: estrutura visual, seletor de secao, gerenciamento de classes e campos, formulario de roupas em etapas, cadastros dinamicos, pesquisa, listagem, modal de camera e seletor de tema. Carrega scripts/scriptEstilo.js antes de scripts/script.js.
+- css/style.css: estilos, layout responsivo e paletas de cores.
+- scripts/script.js: logica principal no navegador, pesquisa, leitura da planilha, validacao, processamento e envio de imagens, envio de create/update/delete.
+- scripts/scriptEstilo.js: estado visual da aplicacao, transicao entre secoes e etapas, seletor e persistencia de tema.
+- scripts/AppsScript.gs: endpoints HTTP do Google Apps Script, validacao no servidor, acesso a planilha, esquema/compatibilidade, classes dinamicas, identificadores e armazenamento de imagens no Drive.
+- dados/opcoes-roupa.json: sugestoes de cores e tamanhos para datalist; sao sugestoes, nao uma lista fechada de valores permitidos no formulario.
+- magens/logo.png: logo usada na interface. O nome da pasta existente e "magens" (sem a primeira letra "i"); preservar esse caminho salvo se houver migracao coordenada das referencias.
+- tests/gravacao.test.cjs: testes com node:test, DOM, iframes, planilha, Drive e servicos Apps Script simulados em memoria. Nao fazem chamadas ao Google nem gravam dados reais.
+- tests/carrossel.test.cjs: testes locais dos paineis deslizantes, setas, teclado, redimensionamento, acessibilidade, limpeza de recursos e preservacao dos dados/acoes dos cards. DOM e rolagem simulados; nao comprovam o gesto ou a aparencia no navegador real.
+- tests/lista-carrossel.test.cjs: testes do carrossel de registros exclusivo para celular, incluindo limites de tela/toque, retorno a grade, centralizacao, contagem, teclado, resultados vazios, redimensionamento e limpeza de recursos. Nao acessam servicos externos.
+- tests/tela-celular.test.cjs: testes da navegacao por campos, filtros/resultados, altura com teclado, retorno ao computador, preservacao de Unicode/textos paginados e inicializacao completa com registro simulado. Medidas de texto e DOM sao simulados; nao substituem verificacao visual no aparelho.
+- tests/classes.test.cjs: testes de criacao de classes e abas, CRUD de registros dinamicos, validacao de campos e imagens e consulta JSONP simulada. Nao acessa a planilha real.
+- Nao ha package.json ou pipeline de build. Os testes usam apenas os modulos nativos do Node.
+
+ARQUITETURA E PERSISTENCIA
+1. A interface e servida como pagina estatica.
+2. A listagem usa JSONP contra o endpoint /exec do Apps Script. Os callbacks ficam sob receberListaRoupas.<requestId>, um Proxy global que busca a solicitacao pendente ou devolve uma funcao que ignora respostas ja encerradas. Assim, uma resposta atrasada nao chama um identificador global apagado. O doGet tambem inclui requestId na resposta, mas o receptor aceita respostas antigas sem esse campo. Se a API nao estiver configurada, ha caminho de leitura alternativa via CSV publicado; esse modo e somente leitura.
+3. Criacao, atualizacao e exclusao sao enviadas por formulario HTML POST oculto para o Apps Script, dentro de iframe oculto. Um requestId correlaciona a resposta postMessage com a solicitacao. O frontend envia origemResposta; responderPost_ envia a resposta aos ancestrais do iframe interno, direcionada a essa origem HTTP/HTTPS. O fallback para origem ausente/invalida e "*", para compatibilidade. O frontend exige origem Google, requestId correspondente, ok booleano e janela remetente pertencente ao iframe criado.
+4. O Apps Script abre a planilha pelo identificador configurado no codigo e localiza a aba pelo SHEET_GID. Os identificadores reais estao no codigo-fonte; nao os replique em documentacao publica ou mensagens.
+5. O Apps Script identifica colunas por cabecalhos normalizados. O fluxo de gravacao adiciona colunas ausentes, migra nome para tipo e garante IDs. A leitura comum usa os cabecalhos existentes e aliases legados sem alterar a planilha. Somente quando encontra um registro sem ID a listagem prepara o esquema e os IDs sob bloqueio.
+6. Gravacoes usam LockService para serializar alteracoes. A leitura comum nao disputa esse bloqueio e usa um getValues para obter cabecalhos e dados. A migracao de IDs pela listagem usa tryLock(1000); se estiver ocupado, o doGet responde codigo PLANILHA_OCUPADA. O frontend repete apenas essa consulta ate duas vezes, com intervalos de 1 e 2 segundos. Nenhuma gravacao e repetida automaticamente.
+7. No create, o servidor valida os dados, chama salvarImagem_ para transformar uma imagem data URL em arquivo no Drive quando aplicavel, gera um ID e acrescenta linha. No update, valida o ID, valida dados, trata imagem e atualiza a linha. No delete, remove a linha validada.
+8. As novas fotos ficam na pasta do Google Drive indicada por PASTA_IMAGENS_ID. O servidor usa DriveApp.getFolderById e pasta.createFile para criar a imagem diretamente nesse destino. A conta que executa a implantacao deve ter acesso de edicao a pasta. O servidor tenta permitir leitura do arquivo a qualquer pessoa com o link e devolve uma URL de visualizacao para gravar na coluna imagens. Se o Drive negar setSharing, o registro continua sendo salvo com a URL; a resposta inclui avisos e a interface informa que a visualizacao depende das permissoes existentes. Nao e feito contorno da politica do Drive.
+9. A aplicacao nao incorpora a imagem como objeto na planilha. A planilha guarda apenas texto (URL).
+10. O envio aguarda ate 90 segundos; cada consulta JSONP aguarda ate 60 segundos. O bloqueio de escrita pode esperar 30 segundos; a leitura comum nao espera por ele. SpreadsheetApp.flush confirma a gravacao antes de devolver sucesso e liberar o bloqueio. A migracao de IDs da listagem tambem confirma suas alteracoes antes de liberar o bloqueio.
+11. O botao Lista solicita uma leitura nova. A recarga forcada apos gravar aguarda uma leitura anterior terminar e consulta novamente o servidor. Uma falha na recarga nao e apresentada como sucesso completo: a mensagem distingue a alteracao confirmada da lista que nao foi atualizada. Se uma leitura falhar, os dados ja carregados sao preservados; sem dados anteriores, a tela informa que a lista nao foi carregada, em vez de afirmar que nao ha roupas cadastradas.
+12. A busca de IDs em editar/excluir usa getValues e a mesma conversao para texto da listagem, evitando divergencia entre o valor numerico 1 e sua exibicao formatada como 0001.
+13. Roupas continua sendo a secao original, com seu formulario, validacoes, cabecalhos legados, fluxo de emprestimo e aba identificada por SHEET_GID. As classes dinamicas nao migram nem reescrevem esses registros.
+14. As classes personalizadas ficam registradas na aba _AcervoClasses da mesma planilha. Cada definicao guarda um ID, nome, configuracao JSON dos campos e nome interno da aba de dados. A aba de cada classe usa um ID gerado como nome, evitando colisao entre nomes de usuario e nomes reservados do Google Sheets.
+15. Cada aba dinamica tem uma coluna id e uma coluna por campo configurado. O frontend consulta classes e registros por JSONP (action=classes/items); createClass, createItem, updateItem e deleteItem usam o POST existente. O classId e enviado no payload dos registros.
+16. Tipos de campo suportados: texto curto, texto longo, numero, data, selecao com opcoes definidas e imagem. Cada campo pode ser obrigatorio ou opcional. A validacao e repetida no Apps Script; imagens usam o processamento JPEG/Drive existente.
+17. A interface permite criar classes e fazer CRUD de seus registros. Ainda nao ha fluxo para renomear, remover uma classe ou alterar sua definicao depois de criada. Nao apagar manualmente a aba _AcervoClasses ou abas OBJ_... sem planejar a recuperacao dos metadados.
+18. O acesso das novas operacoes e o mesmo do endpoint Apps Script atual; nao foi adicionado login ou controle de permissao por classe. Nao publicar o endpoint como acesso irrestrito sem decidir quem pode criar classes, ler registros e alterar dados.
+
+ESQUEMA ATUAL DO REGISTRO
+O array CAMPOS em AppsScript.gs e a referencia do esquema atual:
+- id: identificador do registro; usado pela UI em vez de depender somente do numero da linha.
+- tipo: tipo de roupa; aliases legados incluem nome, nomeroupa e nomedaroupa.
+- tamanho: tamanho.
+- descricao: descricao e observacoes.
+- cor: cor.
+- imagens: URL da foto salva no Drive (nome de campo no plural).
+- responsavel: responsavel atual; relevante para roupas emprestadas.
+- cpf: CPF; opcional na regra atual.
+- telefone: telefone do responsavel; obrigatorio quando a roupa esta emprestada.
+- email: opcional.
+- endereco: opcional.
+- tipoPosse: deve ser uma das opcoes conhecidas: Disponivel, Emprestimo para evento unico, Emprestimo para temporada.
+- duracaoPosse: duracao declarada para posse emprestada; opcional.
+
+ESQUEMA DOS CAMPOS DE CLASSES PERSONALIZADAS
+- Cada definicao de campo tem id interno ordenado (campo_1, campo_2...), rotulo, tipo, indicador obrigatorio e, para selecao, uma lista de opcoes.
+- O usuario nao escolhe IDs nem nomes de abas; esses valores sao gerados e validados pelo Apps Script.
+- Limites atuais: nome da classe ate 60 caracteres; ate 30 campos; rotulos ate 80 caracteres; ate 50 opcoes por campo de selecao e 100 caracteres por opcao. Campos de texto curto aceitam ate 500 caracteres e campos de texto longo ate 5000.
+- Campos de imagem guardam URLs do Drive. Um JPEG novo usa PASTA_IMAGENS_ID e as mesmas regras de permissao descritas acima. Valores de URL existentes sao preservados.
+- As definicoes sao fixadas na criacao da classe. Como ainda nao existe edicao do esquema, nao alterar manualmente o JSON de _AcervoClasses nem a ordem das colunas da aba correspondente.
+
+REGRAS E VALIDACOES ATUAIS
+- tipo, cor, tamanho, tipoPosse e descricao sao obrigatorios em validarDadosRoupa_ no Apps Script.
+- Para "Disponivel", os campos responsavel/cpf/telefone/email/endereco e duracaoPosse devem ficar vazios. A interface desabilita e limpa os campos de responsavel nessa condicao.
+- Para emprestimo, responsavel e telefone sao obrigatorios. CPF, email, endereco e duracao sao opcionais.
+- Telefone permite apenas os caracteres de formatacao esperados e deve conter 10 ou 11 digitos.
+- Email, quando preenchido, precisa passar validacao de formato basica.
+- Ha limites de caracteres no HTML e na validacao do servidor. Se alterados, atualizar ambas as camadas de modo coerente.
+- O servidor e a validacao autoritativa. Validacao apenas no navegador nao protege gravacoes diretas no endpoint.
+
+FLUXO E LIMITES DE IMAGEM
+- O campo file aceita image/*; uma imagem maior que 20 MiB e recusada antes do processamento.
+- O navegador usa createImageBitmap e canvas para redimensionar o maior lado para no maximo 1600 pixels, compor fundo branco e converter para JPEG.
+- A qualidade inicial e 0.82; se a data URL passar de 2 MiB, tenta qualidade 0.65; se continuar acima do limite, mostra erro.
+- O fluxo de camera usa getUserMedia com preferencia por camera traseira, captura um frame do video e processa-o pelo mesmo caminho de imagem.
+- A imagem pronta fica em memoria na variavel imagemAtual e aparece como previa. O texto "Imagem pronta para salvar" significa apenas que a imagem foi preparada, nao que ja chegou ao Drive.
+- Ao salvar o registro, imagemAtual vai no JSON como dados.imagens.
+- O servidor aceita data URL JPEG Base64, valida formato e comprimento (limite de Base64 configurado no Apps Script), cria o arquivo na pasta indicada por PASTA_IMAGENS_ID e devolve URL. Se receber URL comum, preserva-a; string vazia significa sem imagem. Apenas o envio de uma imagem nova exige acesso a pasta; cadastros sem foto, URLs existentes e remocao da foto nao consultam a pasta.
+- PASTA_IMAGENS_ID deve conter somente o ID da pasta, correspondente ao trecho depois de /folders/ e antes de eventual ? na URL do Drive. Se estiver vazio, ou a pasta nao existir/estiver inacessivel, a nova foto nao e salva em outro local: a operacao devolve erro claro. Erros de criacao do arquivo tambem orientam verificar permissao de edicao e espaco disponivel.
+- salvarImagem_ recebe o registrador de etapas e uma lista de avisos do doPost. Os logs distinguem acessando_pasta_imagens, criando_imagem, compartilhando_imagem e compartilhamento_restrito. A resposta de sucesso inclui avisos; executarAcao exibe esses avisos mesmo quando tambem falha a recarga da lista.
+- verificarAcessoPastaImagens pode ser selecionada e executada manualmente no editor com a mesma conta que executa a implantacao. Le apenas a pasta, sem criar arquivos, mudar permissoes ou registrar seu nome/ID. Pode solicitar autorizacoes Google pendentes. Sucesso confirma somente leitura nessa conta, nao criacao de arquivos nem compartilhamento publico.
+- O form POST usa um input hidden chamado payload contendo JSON. A string Base64 expande o tamanho do payload; testar uploads reais e limites de transporte, nao assumir que a pre-visualizacao garante sucesso no POST.
+- Um erro depois de pasta.createFile e antes de appendRow/setValues pode deixar um arquivo orfao na pasta configurada. Fotos antigas nao sao movidas automaticamente ao mudar a pasta de destino.
+- No update, a imagem atual e enviada de volta como URL se nao foi substituida. Remover deve enviar string vazia e limpar a coluna.
+- obterDadosImagem aceita URLs HTTP/HTTPS e reconhece links de arquivos do Drive nos formatos /file/d/ID/view, /preview, /uc?id=ID, /open?id=ID, /thumbnail?id=ID e downloads do drive.usercontent.google.com. Para o Drive, tenta primeiro /thumbnail?id=ID&sz=w1200 e depois /uc?export=view&id=ID, preservando resourcekey quando existente. Links externos de imagem continuam sendo usados diretamente.
+- carregarImagemComAlternativas configura referrerPolicy=no-referrer e os handlers antes do src. Cada endereco e tentado uma vez. Se todos falharem, o card mostra uma mensagem e um link Abrir foto no Drive (ou Abrir imagem para URL externa), sem alterar permissoes nem transferir fotos privadas por um endpoint publico.
+- definirImagem usa o mesmo tratamento para URLs existentes e continua exibindo diretamente o JPEG Base64 preparado pelo navegador. imagemAtual preserva a URL original, mesmo quando a exibicao falha; editar outro campo nao troca o link da planilha por uma miniatura nem remove a foto.
+- As imagens do Drive precisam ter as permissoes necessarias para quem abre o site. A miniatura e uma URL web do Drive e pode falhar por acesso, limites do servico ou rede; o link de abertura permite conferir a foto sem exibir apenas um icone quebrado.
+- Camera exige contexto seguro (HTTPS ou localhost) e autorizacao do navegador. Upload de arquivo nao depende de permissao da camera.
+
+TEMAS E INTERFACE
+- Atualizacao de 18/11/2026: interface administrativa com menu lateral fixo acima de 1100 px, identidade destacada do acervo atual e seletor "Trocar acervo". Ao abrir Classes, o acervo em uso fica realcado na lista. O breadcrumb superior redundante foi removido; o contexto da area permanece junto ao nome do acervo. Em telas menores o menu ocupa o cabecalho. Os estilos do sistema ficam no bloco final de css/style.css; as regras finais de celular mantem a navegacao horizontal existente.
+- A tela inicial e exibida por padrao e oferece atalhos para abrir o acervo, pesquisar, cadastrar item ou gerenciar classes. A opcao "Pular inicio" ao lado da marca persiste em localStorage (`acervo-pular-inicio`); quando marcada, as proximas aberturas entram diretamente no acervo. Desmarque-a para voltar a tela inicial na proxima abertura. O botao Inicio no menu permite retornar sem recarregar a pagina.
+- Para abrir mais rapido, a tela inicial nao consulta os registros ate o usuario escolher uma acao. As classes sao carregadas para preencher o seletor de acervo; as sugestoes de pesquisa sao carregadas apenas ao abrir a busca.
+- Seletor de temas no rodape do menu lateral no computador e no cabecalho em telas menores; temas: claro, escuro, azulado e rosa. As quatro paletas receberam ajustes de contraste, superficies, tipografia e componentes.
+- Indicadores Total de pecas, Disponiveis, Em emprestimo e Responsaveis usam os registros carregados de roupas, independentemente dos filtros. Responsaveis conta nomes normalizados distintos nos emprestimos. Posse desconhecida nao conta como emprestimo. Sem leitura bem-sucedida, os valores ficam como traco; uma recarga com falha preserva os dados anteriores e identifica essa condicao no rodape da lista.
+- Busca rapida por tipo/nome, ID, cor, tamanho e responsavel combina com o filtro de situacao, sem consultar ou modificar a planilha. A contagem mostra registros filtrados e total. A pesquisa avancada continua disponivel no menu.
+- Fora do celular horizontal, cada roupa aparece em uma linha com miniatura, identificacao, cor/tamanho, situacao, responsavel e acoes. Detalhes expande os paineis existentes e Editar abre o cadastro. As miniaturas com foto permitem abrir a imagem original em outra aba. No celular horizontal, o resumo compacto fica oculto e o card/carrossel original continua disponivel, com os gestos preservados.
+- O resumo de roupas aparece somente nas consultas de roupas; classes personalizadas, formulários e gerenciamento usam as superficies do sistema sem exibir esses totais. O rodape da lista mostra apenas o estado dos dados; mensagens de erro continuam no mecanismo pontual existente.
+- Paletas centralizadas em custom properties CSS; atributo data-tema no elemento html seleciona a paleta.
+- A preferencia e armazenada no localStorage sob a chave "acervo-roupas-tema".
+- O modo de inicio direto e armazenado no localStorage sob a chave "acervo-pular-inicio".
+- Menu de tema fecha ao clicar fora ou pressionar Escape, e usa aria-expanded / aria-pressed.
+- Aplicacao tem layout responsivo, labels, mensagens aria-live, formulario dividido em tres etapas e dialogo de camera.
+- Em 29/10/2026, o layout foi reorganizado para computador e celular na horizontal. Cabecalho unico com marca, navegacao e tema; conteudo com largura maxima de 1480 px; dois cards por linha nas telas grandes e um card horizontal por linha nas menores. O modo compacto considera orientacao landscape e altura disponivel, alem da largura. Nao ha bloqueio de orientacao.
+- A lista passa a abrir e consultar os registros ao iniciar a pagina. Cancelar o cadastro retorna a lista; durante a edicao, somente o formulario aparece. A navegacao sinaliza o destino atual com aria-current.
+- Cards exibem foto ao lado dos dados, titulo da peca, ID e selo de disponibilidade. O ID aparece somente no cabecalho. O painel Peca mostra tipo, tamanho, cor e descricao; os paineis Emprestimo e Responsavel aparecem quando a peca nao esta disponivel. O antigo painel Observacoes foi removido para nao repetir a descricao. No celular, um painel logico pode gerar paginas de continuacao conforme o tamanho do texto; uma roupa disponivel tambem pode ter varias paginas. Listagem e pesquisa usam o mesmo componente; valores continuam sendo inseridos como texto, sem HTML vindo da planilha.
+- O nome no cabecalho usa fonte de 1.25rem, peso 750 e cor de destaque do tema. Subtitulos dos paineis usam fonte menor, peso 600 e texto suave, para manter clara a hierarquia visual sem aumentar a altura do card.
+- O gesto horizontal usa overflow e CSS scroll-snap, sem interceptar touchmove nem repetir registros. Cada card tem setas, contador de pagina e dica Deslize. Setas do teclado navegam; Home/End selecionam a primeira/ultima pagina quando o foco esta no carrossel. Paineis inativos ficam inert e fora da navegacao por Tab. Nao ha troca automatica de pagina.
+- No modo celular, a pagina nao rola verticalmente: body ocupa a altura util, main tem uma unica linha para a secao ativa, e os cards preenchem o espaco restante. A antiga linha de avisos foi removida. Cabecalho, identificacao e acoes ficam visiveis. Fora desse modo, mantem-se a rolagem e a grade anteriores. O ajuste efetivo deve ser conferido no celular real.
+- paginarPaineisCelular mede scrollHeight/clientHeight para distribuir campos e textos longos em paginas horizontais sem descartar caracteres. separarTextoParaPagina busca o trecho que cabe, preferindo limites entre palavras e preservando Unicode/espacos/quebras. Somente os paineis de leitura recebem copias para paginacao; ao sair do celular, os elementos originais sao restaurados. Cards fora de foco aguardam ativacao antes de paginar. Paineis com menos de 24 px aguardam a animacao do teclado terminar antes de reconstruir paginas.
+- criarNavegacaoCard sincroniza a pagina apos o gesto de rolagem e preserva a pagina em redimensionamentos com ResizeObserver, incluindo ao ocultar/reabrir a lista. renderizarLista chama limparNavegacao dos cards removidos para liberar observadores e temporizadores. O fallback sem ResizeObserver usa resize com a mesma limpeza.
+- A lista completa e os resultados da pesquisa usam uma faixa horizontal de cards apenas quando a janela tem ate 1100 px de largura, ate 600 px de altura, orientacao landscape e pointer:coarse. A condicao e identica no CSS e em configurarCarrosselLista. Computadores, tablets grandes e demais janelas preservam a grade anterior e nao exibem controles adicionais.
+- O posicionamento foi inspirado no carrossel do projeto PESQUISA-PRIVADA indicado pelo usuario: card centralizado, pequena parte do vizinho visivel, encaixe por scroll-snap e setas externas. Os arquivos de referencia foram apenas lidos. A aparencia interna dos cards do acervo foi preservada; nao foram importados temas, IndexedDB ou Service Worker do outro projeto.
+- No celular, deslizar sobre foto/cabecalho troca a roupa; deslizar na area interna continua trocando os paineis da mesma roupa. A dica ao lado da lista explica o gesto, e os controles externos indicam Roupa X de Y. As teclas dos paineis internos nao sao capturadas pela lista. Nao ha rotacao automatica nem clonagem de cards; as setas param nas extremidades.
+- configurarCarrosselLista preserva o card selecionado ao redimensionar, ocultar/reabrir a secao ou alternar de celular para grade. Novos resultados com novos elementos reiniciam na primeira roupa. Com zero ou um registro, os controles ficam ocultos. Apenas no modo celular os demais cards ficam inert/aria-hidden; ao voltar a grade os atributos originais sao restaurados. limparListaRenderizada libera recursos dos paineis antigos tambem ao limpar a pesquisa.
+- No computador, o formulario mantem campos em colunas e rodape sticky. No celular, cada campo/imagem ocupa uma pagina horizontal: Continuar e Voltar percorrem os campos antes de mudar de etapa, com contador Campo X de Y. Campos desabilitados sao omitidos; posse emprestada oferece sete campos na segunda etapa. Salvar aparece apenas na ultima pagina da etapa final. A validacao completa continua verificando todos os campos e direciona o foco ao campo invalido, mesmo em outra pagina. Inputs continuam com fonte de 16 px.
+- A pesquisa no celular alterna entre filtros e resultados, com botao Filtros para retornar sem apagar os criterios. O formulario e os resultados continuam juntos no computador. O menu de temas usa duas colunas no celular. A edicao de texto longo continua sendo feita no textarea nativo, sem rolagem da pagina da aplicacao.
+- A faixa de avisos foi removida de todas as versoes, assim como Ler aviso e dialogoMensagem. statusAplicacao fica fora de main, com classe visualmente-oculto e aria-live para leitores de tela; mostrarStatus atualiza textoStatusAplicacao sem reservar espaco visual. Mensagens rotineiras nao geram notificacoes visuais. Falhas/avisos relevantes (erro=true) usam window.alert, agendado para o proximo ciclo para consolidar erros encadeados da mesma operacao em uma unica mensagem. Nao ocultar falhas de gravacao silenciosamente nem reintroduzir banners/toasts permanentes.
+- No celular, entrar no cadastro ou na edicao nao foca automaticamente o campo. configurarAlturaCelular usa VisualViewport (ou innerHeight) para atualizar --altura-tela-celular e o deslocamento visivel, inclusive com teclado. teclado-celular compacta a digitacao; tela-baixa-celular reduz o espaco dos controles quando ha menos de 280 px uteis, mesmo sem teclado. A deteccao de teclado considera o foco para nao confundir barras do navegador com digitacao. Trocar de modo ou enviar dados fecha o teclado. Ao sair do celular, variaveis/classes temporarias sao removidas. O cabecalho permanece na tela. No computador, foco e rolagem continuam como antes; movimento reduzido e respeitado.
+- No dialogo da camera em landscape, video e controles ficam lado a lado, com altura limitada pela area util. As quatro paletas foram preservadas.
+- Ao adicionar novos campos, atualizar markup, referencia DOM, construcao do payload, limpeza, preenchimento na edicao, validacao frontend, validacao Apps Script, persistencia na planilha e rendering conforme necessario. Evitar atualizar apenas um desses pontos.
+
+PROBLEMA DE SALVAMENTO REPORTADO E DIAGNOSTICO
+Fatos observados:
+- O usuario informou que um novo elemento enviado pela aplicacao nao apareceu na planilha.
+- Na tela Execucoes foi mostrada pelo menos uma execucao de doPost concluida e outra marcada em execucao, ambas sob uma versao publicada do Apps Script. O detalhe da execucao e a mensagem final da interface nao estavam visiveis.
+- O codigo atual captura excecoes em doPost e cria resultado {ok:false, error: ...}; por isso, o painel pode marcar a execucao como concluida mesmo quando o servidor recusou a gravacao.
+- No codigo anterior ao ajuste local nao havia logs nos pontos relevantes do doPost. O codigo local atual usa console.info/console.error com requestId, acao conhecida, etapa e duracaoMs; nao registra payload, imagem, ID da planilha nem dados pessoais. A ausencia de Cloud logs em uma versao publicada antiga nao e evidencia de que nao houve erro.
+- O deploy da URL usada no frontend e uma configuracao externa. O codigo local, implantacao ativa e URL /exec podem estar em versoes diferentes. Comparar implantacao ativa com o codigo salvo/publicado antes de inferir causa.
+
+Roteiro de diagnostico recomendado (sem mudar codigo primeiro):
+1. Reproduzir uma tentativa e registrar horario exato e mensagem apresentada pela aplicacao apos o clique em Salvar.
+2. Aguardar a execucao doPost correspondente terminar. Abrir os detalhes completos e verificar erro, execucao, versao e tipo (App da Web), nao apenas a linha resumida.
+3. Confirmar que o frontend esta apontando para o endpoint /exec da implantacao que contem a versao atual do AppsScript.gs; conferir Implantar > Gerenciar implantacoes. Salvar codigo no editor nao atualiza automaticamente uma implantacao versionada.
+4. Verificar que a implantacao executa como a conta proprietaria/operadora com acesso de edicao a planilha e ao Drive; confirmar autorizacao dos escopos Drive e Sheets.
+5. Testar primeiro um registro sem imagem. Se falha, investigar acao/action, payload, validacao condicional, planilha, aba, cabecalhos, LockService e permissao de Sheets.
+6. Testar em seguida com uma imagem JPEG pequena. Se sem imagem funciona mas com imagem falha, investigar tamanho/form-encoded payload, campo data URL, Base64, PASTA_IMAGENS_ID, DriveApp.getFolderById, pasta.createFile, politica de compartilhamento e cota do Drive.
+7. Conferir o status visivel na aplicacao, que deve mostrar a mensagem de erro devolvida pelo servidor; verificar se o postMessage retorna requestId correspondente. Se a UI expirar sem resposta, investigar iframe, bloqueios/extensoes, implantacao/redirect e timeout.
+8. Verificar Drive para arquivo roupa-*.jpg apos tentativa. Se existir sem linha correspondente, o erro ocorreu provavelmente depois da criacao do arquivo e antes da gravacao da planilha.
+9. Verificar a linha e coluna imagens na aba correta. ID, coluna e abas podem ter evoluido com a migracao do esquema; nao assumir que a ordem antiga de colunas permanece.
+10. Publicar o codigo local atualizado para disponibilizar os logs de etapas e o retorno corrigido. Conferir a ultima etapa registrada e a mensagem devolvida a interface; nunca registrar CPF, email, endereco ou imagem Base64 nos logs. JSON malformado retorna mensagem generica para nao expor trechos do payload no erro do parser.
+
+HIPOTESES TECNICAS A CONFIRMAR (NAO SAO CAUSAS COMPROVADAS)
+- Implantacao /exec desatualizada ou referente a outro projeto/conta.
+- Conta de execucao sem autorizacao Drive/Sheets, sem edicao na planilha ou sujeita a politica que bloqueia compartilhamento publico.
+- Erro de validacao no Apps Script causado por valor ausente, formato ou regra de posse.
+- Payload muito grande ou POST oculto com Base64 ultrapassando limites praticos do transporte/formulario.
+- erro em DriveApp.getFolderById, pasta.createFile, setSharing, planilha.appendRow/setValues, LockService ou obtencao da aba.
+- Execucao ainda ativa, timeout ou resposta postMessage nao recebida pelo iframe, mesmo que o servidor tenha persistido alguma coisa.
+- O valor foi gravado em outra aba/coluna ou linha com base no esquema migrado.
+- Arquivo foi criado, mas a gravacao na planilha falhou depois, deixando arquivo orfao.
+
+SEGURANCA E CUIDADOS
+- O frontend e o Apps Script contem configuracoes de IDs de planilha, pasta de imagens e URL de implantacao. Nao copiar valores reais para este guia, commits de exemplo, capturas publicas ou logs.
+- URL de Apps Script nao deve ser tratada como autenticacao. Antes de expandir acesso publico, revisar quem pode chamar create/update/delete e as permissoes da planilha/Drive.
+- O compartilhamento ANYONE_WITH_LINK torna a imagem acessivel a quem obtiver o link; confirmar que isso e aceitavel para o acervo.
+- CPF, telefone, email e endereco sao dados pessoais. Minimizar coleta, acesso e logging; nao colocar valores reais em exemplos/testes.
+- Nunca registrar ou devolver Base64 da imagem em logs/erros.
+- Nao assumir que o fato de ser ferramenta interna protege endpoint publicado da Web.
+
+PADROES DE DESENVOLVIMENTO
+- Alteracoes cirurgicas e relacionadas ao pedido; evitar refatoracoes amplas sem necessidade.
+- Respeitar o estilo existente: HTML sem framework, CSS com variaveis e nomes em portugues, JavaScript moderno, funcoes pequenas e mensagens explicitas.
+- Atualizar todas as superficies relacionadas a um campo/feature (UI, estado, create, update, list, planilha, erros e documentacao).
+- Preservar compatibilidade de dados existentes e cabecalhos de planilha, especialmente aliases legados e IDs.
+- Erros precisam ser apresentados ao usuario; evitar catch silencioso ou sucesso ficticio.
+- Nao apagar dados/arquivos do Drive ou planilha automaticamente sem solicitacao e confirmacao.
+
+VALIDACAO DISPONIVEL
+- Verificar sintaxe do frontend com:
+  node --check scripts\script.js
+  node --check scripts\scriptEstilo.js
+- AppsScript.gs pode ser enviado ao Node pela entrada padrao para verificar sintaxe:
+  Get-Content -Raw scripts\AppsScript.gs | node --check
+- Rodar as suites locais com: node --test tests/gravacao.test.cjs tests/carrossel.test.cjs tests/lista-carrossel.test.cjs tests/tela-celular.test.cjs tests/classes.test.cjs
+- A suite cobre create/update/delete com resposta de iframe interno, origem/janela/requestId incorretos, timeout e limpeza de recursos, erros por etapa, ausencia de dados pessoais nos logs, IDs numericos formatados, recargas forcadas e falha de leitura apos gravacao. Os servicos Google sao simulados; os testes nao validam permissoes ou a implantacao real.
+- Os testes de foto verificam criacao e substituicao na pasta configurada, ausencia de fallback para outro local, erros de configuracao/acesso/gravacao e preservacao de URLs e operacoes sem foto quando a pasta nao esta configurada.
+- A suite tambem verifica recusa de compartilhamento em create/update com persistencia do registro e aviso visivel, alem da verificacao manual da pasta sem efeitos de escrita.
+- Os testes de listagem cobrem leitura com bloqueio ocupado, migracao de IDs apenas quando necessaria, flush antes de liberar o bloqueio, callbacks JSONP tardios, limite de tentativas somente para PLANILHA_OCUPADA, compatibilidade com respostas sem requestId e recuperacao completa da listagem apos liberar a migracao.
+- tests/classes.test.cjs simula o Apps Script e verifica isolamento da aba Roupas, abas por classe, CRUD dinamico, campos obrigatorios, opcoes, datas, imagens e limpeza de callbacks JSONP. Nao comprova a implantacao real nem o layout no navegador.
+- Os testes de exibicao cobrem normalizacao de links antigos do Drive, resourcekey, URLs externas, protocolos invalidos, alternativas limitadas, link de abertura, previa da edicao e preservacao da URL original. A suite usa DOM simulado; confirmar visualmente no navegador depois de publicar script.js e style.css.
+- Testes manuais importantes: cadastro disponivel sem dados de responsavel; emprestimo com responsavel/telefone validos; rejeicao de dados invalidos no servidor; create/update/delete; imagem pequena e imagem proxima ao limite; recarga da lista e exibicao do link; tema persistido.
+- Para validar a tela inicial, limpar `acervo-pular-inicio` no armazenamento local e recarregar: a tela deve oferecer as quatro acoes sem consultar os itens. Marcar "Pular inicio" deve entrar no acervo e manter a preferencia apos recarregar; desmarcar deve restaurar a tela inicial na proxima abertura. Confirmar tambem que Inicio retorna ao painel sem recarregar.
+- Para o novo layout, conferir no navegador: computador 1440x900 e 1920x1080; celular horizontal 667x375, 844x390 e 932x430. Revisar lista com fotos e textos longos, pesquisa, tres etapas, edicao, quatro temas, menu aberto, camera e teclado. Nesta atualizacao, a navegacao com Roupas e Instrumentos foi conferida em 1440x900 e 390x844, inclusive a indicacao "Em uso"; os demais tamanhos e recursos continuam como roteiro manual.
+- Para os cards deslizantes, conferir gesto para ambos os lados, encaixe em cada pagina, contador, limites das setas, teclado, foto fixa, acoes de editar/excluir, descricao longa paginada no celular e preservacao do grupo ao redimensionar. Ha 96 testes locais, incluindo persistencia/imagens, paineis, lista, tela celular e classes; eles cobrem filtros, indicadores, preservacao em falha, tela inicial e detalhes expansiveis. A validacao visual dos cards e dos gestos permanece externa.
+- No celular, verificar 568x320, 667x375, 844x390 e 932x430 com barras do navegador, safe areas e teclado. Testar falha com mensagem pontual, ausencia da faixa de avisos, somente uma roupa, descricao de 1000 caracteres, os sete campos de emprestimo, validacao de campo fora da pagina atual, foto/camera, temas e busca sem resultado. Confirmar ausencia de rolagem vertical da pagina e visibilidade dos botoes. A automacao de navegador estava indisponivel; medidas dos testes sao simuladas.
+- Para a lista em carrossel, testar a foto/cabecalho separadamente da area de informacoes, primeira/ultima roupa, somente uma roupa, pesquisa/limpeza e troca de modo. Confirmar que a grade permanece igual no computador e em tablets com mais de 600 px de altura em landscape. Nao havia navegador conectado nesta sessao para verificacao visual automatizada.
+- Para testar localmente, preferir servidor HTTP local em vez de abrir index.html por file://, pois fetch do JSON de opcoes pode ser bloqueado por politicas de origem.
+- Nunca executar testes destrutivos contra planilha de producao sem autorizacao. Usar uma planilha de teste ou combinar previamente.
+
+LISTA DE VERIFICACAO PARA CONTINUAR
+- Ler os arquivos atuais antes de editar; este documento e apenas contexto.
+- Confirmar se o pedido e implementacao, estudo ou resposta sem mudancas.
+- Para problemas de salvamento, solicitar erro visivel da UI e detalhes completos da execucao doPost; nao diagnosticar somente pela etiqueta "Concluido".
+- Verificar deploy ativo e compatibilidade entre esquema do frontend e CAMPOS no Apps Script.
+- Se mudar payload de imagem, medir tamanho final e testar com o limite; nao considerar sucesso ate confirmar URL salva, linha persistida e imagem renderizada.
+- Ao terminar uma implementacao, rodar verificacoes apropriadas e resumir arquivos alterados, testes e passos operacionais externos (por exemplo, atualizar/publicar implantacao do Apps Script).
+
+PUBLICACAO DOS AJUSTES LOCAIS
+- Para o visual administrativo de 15/11/2026, publicar juntos index.html, css/style.css, scripts/script.js e scripts/scriptEstilo.js e recarregar a pagina inteira (Ctrl+F5). A alteracao usa os dados e o backend existentes; nao exige uma nova implantacao do Apps Script.
+- Preencher PASTA_IMAGENS_ID em scripts/AppsScript.gs com o ID da pasta escolhida no Google Drive. A conta de execucao do Apps Script precisa poder criar arquivos nessa pasta. Nao e necessario alterar o frontend para selecionar o destino.
+- Copiar o conteudo atualizado de scripts/AppsScript.gs para o arquivo correspondente do projeto no editor Google Apps Script e salvar.
+- Se houver duvida de autorizacao, selecionar verificarAcessoPastaImagens no menu de funcoes do editor e clicar em Executar com a mesma conta usada pela implantacao; revisar a solicitacao de acesso ao Drive se apresentada. Nao executar doGet/doPost diretamente sem evento para esse diagnostico. A verificacao nao concede acesso a uma pasta que nao foi compartilhada com essa conta.
+- Em Implantar > Gerenciar implantacoes, editar a implantacao usada pelo site, selecionar Nova versao e implantar. Editar a implantacao existente permite manter a URL /exec.
+- Conferir a conta de execucao e o acesso de edicao a planilha/Drive, sem ampliar permissoes indiscriminadamente.
+- Conferir que a URL /exec corresponde a URL_API_PLANILHA, sem publicar os identificadores reais em mensagens ou exemplos.
+- Publicar tambem scripts/script.js na hospedagem do frontend e recarregar a pagina inteira para usar os dois lados atualizados.
+- Depois da correcao da listagem, conferir que o frontend solicita callback=receberListaRoupas.lista_...; se ainda aparecer receberRoupas_<timestamp> nas consultas, o navegador esta usando o frontend antigo. Atualizar o arquivo na hospedagem e recarregar com Ctrl+F5.
+- Para o ajuste de exibicao das fotos, atualizar scripts/script.js e css/style.css no frontend e recarregar com Ctrl+F5. As URLs ja salvas sao reconhecidas pelo navegador; esse ajuste nao exige migrar as celulas da planilha nem modificar o backend.
+- Para a reorganizacao responsiva, publicar em conjunto index.html, css/style.css, scripts/script.js e scripts/scriptEstilo.js. A estrutura dos cards e do cabecalho mudou, por isso nao publicar somente o CSS. Recarregar a pagina inteira para descartar os arquivos antigos em cache. Esta alteracao visual nao requer nova implantacao do Apps Script.
+- Para adicionar os paineis deslizantes a uma instalacao que ja recebeu o layout responsivo, publicar juntos scripts/script.js e css/style.css e recarregar a pagina inteira. O backend e os registros existentes continuam compativeis.
+- Para o carrossel de registros exclusivo do celular, publicar juntos index.html, css/style.css, scripts/script.js e scripts/scriptEstilo.js e recarregar a pagina inteira. O HTML inclui controles externos para lista/pesquisa e o estado visual reajusta a centralizacao ao reabrir uma secao. Nao copiar o Service Worker ou qualquer arquivo do projeto de referencia.
+- Para o ajuste de tela celular sem rolagem vertical e remocao global da faixa de avisos, publicar tambem esses quatro arquivos juntos: o HTML contem o status acessivel sem area visual e o botao Filtros, scriptEstilo.js controla altura/campos/visoes e erros pontuais, e script.js pagina os textos. Nao e necessaria nova implantacao do Apps Script para esta alteracao.
+- Para as classes dinamicas, publicar index.html, css/style.css, scripts/script.js e scripts/scriptEstilo.js no frontend e copiar scripts/AppsScript.gs para o projeto Apps Script; depois publicar uma nova versao da implantacao /exec. A primeira criacao de classe cria as abas _AcervoClasses e OBJ_... na planilha existente. Testar em planilha de teste antes de usar a planilha real.
+- Validar em planilha de teste, primeiro sem foto, depois editar/excluir o registro ficticio e testar foto pequena. Conferir doPost na versao nova e a linha diretamente na planilha.

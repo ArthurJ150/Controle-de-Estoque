@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <meta name="theme-color" content="#142a23">
+    <meta name="description" content="Sistema interno de gestão do acervo do Circolo Trentino.">
+    <link rel="shortcut icon" href="magens/logo.png" type="image/png">
+    <title>Gestão do acervo | Circolo Trentino</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+
+<body data-classe="roupas" data-modo="inicio">
+    <a class="pular-conteudo" href="#conteudoPrincipal">Ir para o conteúdo</a>
+    <header class="cabecalho-site">
+        <div class="cabecalho-conteudo">
+            <div class="marca">
+                <img src="magens/logo.png" alt="">
+
+                <span class="marca-texto">
+                    <strong>Circolo Trentino</strong>
+                    <span>Gestão do acervo</span>
+                </span>
+                <label class="preferencia-inicio" for="cbPularInicio" title="Atalho para testes: abre o acervo atual e pula a tela inicial nas próximas visitas.">
+                    <input id="cbPularInicio" type="checkbox">
+                    <span>Pular início</span>
+                </label>
+            </div>
+
+            <nav class="acoes-principais" aria-label="Ações do acervo" hidden>
+                <span class="rotulo-menu">Área de trabalho</span>
+                <button id="btInicio" type="button" aria-controls="secaoInicio">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-7H9v7H4a1 1 0 0 1-1-1z" /></svg>
+                    <span>Início</span>
+                </button>
+                <button id="btVerLista" type="button" aria-controls="secaoLista">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01" /></svg>
+                    <span>Acervo</span>
+                </button>
+                <button id="btPesquisar" type="button" aria-controls="secaoPesquisa">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+                    <span>Pesquisar</span>
+                </button>
+                <button id="btGerenciarClasses" type="button" aria-controls="secaoClasses">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 17.5h7m-3.5-3.5v7" /></svg>
+                    <span>Classes</span>
+                </button>
+                <button id="btAdicionar" type="button" aria-controls="formRoupa">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" /></svg>
+                    <span>Nova roupa</span>
+                </button>
+            </nav>
+
+            <div class="acoes-cabecalho">
+                <span class="etiqueta-interno"><span class="ponto-ambiente" aria-hidden="true"></span>Uso interno</span>
+                <div class="seletor-tema">
+                    <button id="btTemas" class="botao-tema" type="button" aria-label="Escolher tema" aria-expanded="false"
+                        aria-controls="opcoesTema">
+                        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+                            <path
+                                d="M12 3a9 9 0 1 0 0 18h1.1a2 2 0 0 0 1.5-3.3 1.5 1.5 0 0 1 1.1-2.5H18a3 3 0 0 0 3-3c0-5.1-4-9.2-9-9.2Zm-4 10a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm2-4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm4 0a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Zm3 4a1.3 1.3 0 1 1 0-2.6 1.3 1.3 0 0 1 0 2.6Z" />
+                        </svg>
+                    </button>
+
+                    <div id="opcoesTema" class="opcoes-tema" role="group" aria-labelledby="tituloOpcoesTema" hidden>
+                        <p id="tituloOpcoesTema">Escolha um tema</p>
+
+                        <button type="button" data-tema="claro" aria-pressed="true">
+                            <span class="amostra-tema amostra-claro" aria-hidden="true"></span>Claro
+                        </button>
+
+                        <button type="button" data-tema="escuro" aria-pressed="false">
+                            <span class="amostra-tema amostra-escuro" aria-hidden="true"></span>Escuro
+                        </button>
+
+                        <button type="button" data-tema="azulado" aria-pressed="false">
+                            <span class="amostra-tema amostra-azulado" aria-hidden="true"></span>Azulado
+                        </button>
+
+                        <button type="button" data-tema="rosa" aria-pressed="false">
+                            <span class="amostra-tema amostra-rosa" aria-hidden="true"></span>Rosa
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main id="conteudoPrincipal" tabindex="-1">
+        <div class="barra-pagina">
+            <div class="identidade-acervo">
+                <span class="icone-identidade-acervo" aria-hidden="true">
+                    <svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H10l2 2h7.5A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" /><path d="M3.5 10h17" /></svg>
+                </span>
+                <div class="dados-identidade-acervo">
+                    <p class="contexto-pagina"><span>Acervo atual</span><span aria-hidden="true">/</span><span id="localPagina">Registros</span></p>
+                    <h1 id="tituloAplicacao">Roupas</h1>
+                    <p id="descricaoAplicacao" class="descricao-pagina">Peças, disponibilidade e empréstimos.</p>
+                </div>
+            </div>
+            <div class="controles-classe">
+                <label class="campo-formulario" for="slClasseAtual">
+                    <span>Trocar acervo</span>
+                    <select id="slClasseAtual" aria-label="Trocar acervo atual">
+                        <option value="roupas">Roupas</option>
+                    </select>
+                </label>
+            </div>
+        </div>
+
+        <section id="secaoInicio" class="tela-inicial" aria-labelledby="tituloInicio">
+            <div class="boas-vindas-inicio">
+                <h2 id="tituloInicio">O que você quer fazer?</h2>
+                <p>Escolha uma ação para continuar no acervo selecionado.</p>
+            </div>
+            <div class="acoes-inicio" aria-label="Ações disponíveis">
+                <button id="btInicioAcervo" class="acao-inicio" type="button">
+                    <span class="icone-acao-inicio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 7.5A1.5 1.5 0 0 1 4.5 6H10l2 2h7.5A1.5 1.5 0 0 1 21 9.5v9a1.5 1.5 0 0 1-1.5 1.5h-15A1.5 1.5 0 0 1 3 18.5z" /><path d="M3.5 10h17" /></svg></span>
+                    <span class="texto-acao-inicio"><strong>Ver acervo</strong><span>Consulte os itens e seus detalhes.</span></span>
+                    <span class="seta-acao-inicio" aria-hidden="true">›</span>
+                </button>
+                <button id="btInicioPesquisa" class="acao-inicio" type="button">
+                    <span class="icone-acao-inicio" aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg></span>
+                    <span class="texto-acao-inicio"><strong>Pesquisar</strong><span>Encontre rapidamente um item.</span></span>
+                    <span class="seta-acao-inicio" aria-hidden="true">›</span>
+                </button>
+                <button id="btInicioCadastro" class="acao-inicio acao-inicio-principal" type="button">
+                    <span class="icone-acao-inicio" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" /></svg></span>
+                    <span class="texto-acao-inicio"><strong id="textoInicioCadastro">Nova roupa</strong><span>Adicione um item ao acervo atual.</span></span>
+                    <span class="seta-acao-inicio" aria-hidden="true">›</span>
+                </button>
+                <button id="btInicioClasses" class="acao-inicio" type="button">
+                    <span class="icone-acao-inicio" aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5" /><rect x="14" y="3" width="7" height="7" rx="1.5" /><rect x="3" y="14" width="7" height="7" rx="1.5" /><path d="M14 17.5h7m-3.5-3.5v7" /></svg></span>
+                    <span class="texto-acao-inicio"><strong>Gerenciar classes</strong><span>Crie acervos para outros tipos de objetos.</span></span>
+                    <span class="seta-acao-inicio" aria-hidden="true">›</span>
+                </button>
+            </div>
+        </section>
+
+        <section id="resumoAcervo" class="resumo-acervo" aria-label="Resumo do acervo de roupas" hidden>
+            <article class="indicador-acervo">
+                <div class="rotulo-indicador"><span>Total de peças</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 9 5-9 5-9-5 9-5Zm-9 9 9 5 9-5M3 16l9 5 9-5" /></svg></div>
+                <strong id="totalPecas">—</strong>
+                <span class="legenda-indicador">Peças cadastradas no acervo</span>
+            </article>
+            <article class="indicador-acervo indicador-disponivel">
+                <div class="rotulo-indicador"><span>Disponíveis</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9" /><path d="m8 12 3 3 5-6" /></svg></div>
+                <strong id="totalDisponiveis">—</strong>
+                <span class="legenda-indicador">Prontas para um novo empréstimo</span>
+            </article>
+            <article class="indicador-acervo indicador-emprestimo">
+                <div class="rotulo-indicador"><span>Em empréstimo</span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14m-4-4 4 4-4 4M19 17H5m4-4-4 4 4 4" /></svg></div>
+                <strong id="totalEmprestadas">—</strong>
+                <span class="legenda-indicador">Em eventos ou temporadas</span>
+            </article>
+            <article class="indicador-acervo">
+                <div class="rotulo-indicador"><span>Responsáveis</span><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3" /><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-16a3 3 0 0 1 0 6m2 10v-3a6 6 0 0 0-3-5" /></svg></div>
+                <strong id="totalResponsaveis">—</strong>
+                <span class="legenda-indicador">Com peças em empréstimo</span>
+            </article>
+        </section>
+
+        <datalist id="listaCores"></datalist>
+        <datalist id="listaTamanhos"></datalist>
+
+        <section id="secaoClasses" aria-labelledby="tituloClasses" hidden>
+            <h2 id="tituloClasses" class="titulo-secao">Gerenciar classes</h2>
+            <p class="descricao-secao">Crie seções com os campos necessários para organizar outros tipos de objetos. A seção Roupas permanece disponível.</p>
+            <div id="listaClasses" class="lista-classes"></div>
+
+            <form id="formCriarClasse">
+                <h3>Nova classe</h3>
+                <label class="campo-formulario">
+                    <span>Nome da classe *</span>
+                    <input id="inNomeClasse" type="text" maxlength="60" placeholder="Ex.: Instrumentos" required>
+                </label>
+
+                <div class="cabecalho-campos-classe">
+                    <h3>Perguntas e informações</h3>
+                    <button id="btAdicionarCampoClasse" type="button" class="botao-secundario">Adicionar campo</button>
+                </div>
+                <div id="camposDefinicaoClasse" class="campos-definicao-classe"></div>
+
+                <div class="acoes-formulario">
+                    <button id="btSalvarClasse" type="submit">Criar classe</button>
+                </div>
+            </form>
+        </section>
+
+        <form id="formRegistroClasse" hidden>
+            <div class="cabecalho-formulario">
+                <h2 id="tituloRegistroClasse">Novo registro</h2>
+            </div>
+            <div id="camposRegistroClasse" class="campos-registro-classe"></div>
+            <div class="acoes-formulario rodape-formulario">
+                <button id="btCancelarRegistroClasse" type="button" class="botao-secundario">Cancelar</button>
+                <button id="btSalvarRegistroClasse" type="submit">Salvar registro</button>
+            </div>
+        </form>
+
+        <section id="secaoListaClasse" aria-labelledby="tituloListaClasse" hidden>
+            <div class="cabecalho-lista-classe">
+                <h2 id="tituloListaClasse" class="titulo-lista">Registros</h2>
+                <button id="btAdicionarRegistroClasse" type="button">Adicionar item</button>
+            </div>
+            <label class="campo-formulario campo-busca-classe">
+                <span>Pesquisar nesta seção</span>
+                <input id="inBuscaClasse" type="search" placeholder="Digite para filtrar os registros">
+            </label>
+            <div id="outListaClasse" class="lista-registros-classe" aria-live="polite"></div>
+        </section>
+
+        <section id="secaoPesquisa" aria-labelledby="tituloPesquisa" hidden>
+            <h2 id="tituloPesquisa" class="titulo-secao">Pesquisar roupas</h2>
+            <button id="btReverFiltros" class="botao-filtros-celular" type="button" aria-controls="formPesquisa" hidden>Filtros</button>
+            <form id="formPesquisa">
+                <div class="campos-pesquisa">
+                    <label class="campo-formulario">
+                        <span>Código (ID)</span>
+
+                        <input type="search" id="inCodigoBusca" inputmode="numeric" pattern="[0-9]+"
+                            title="Digite apenas números." placeholder="Ex.: 12">
+                    </label>
+
+                    <label class="campo-formulario">
+                        <span>Cor</span>
+                        <input type="text" id="inCorBusca" list="listaCores" placeholder="Digite uma cor">
+                    </label>
+
+                    <label class="campo-formulario">
+                        <span>Tamanho</span>
+                        <input type="text" id="inTamanhoBusca" list="listaTamanhos" placeholder="Digite um tamanho">
+                    </label>
+                </div>
+
+                <div class="acoes-formulario acoes-pesquisa">
+                    <button type="submit" id="btExecutarPesquisa">Pesquisar</button>
+                    <button type="reset" class="botao-secundario">Limpar</button>
+                </div>
+            </form>
+
+            <p id="resumoBusca" class="resumo-busca" aria-live="polite"></p>
+
+            <div id="navegacaoResultado" class="navegacao-lista" role="group" aria-label="Navegar pelas roupas encontradas" hidden>
+                <button id="btResultadoAnterior" class="seta-card" type="button" aria-label="Roupa anterior" aria-controls="outResultadoBusca">‹</button>
+                <span id="indicadorResultado" class="indicador-lista" role="status" aria-live="polite" aria-atomic="true"></span>
+                <button id="btResultadoProximo" class="seta-card" type="button" aria-label="Próxima roupa" aria-controls="outResultadoBusca">›</button>
+            </div>
+            <p id="ajudaCarrosselResultado" class="ajuda-carrossel-lista" hidden>Deslize a foto para trocar de roupa.</p>
+
+            <div id="outResultadoBusca" class="lista-resultados" aria-live="polite"></div>
+        </section>
+
+        <form id="formRoupa" hidden novalidate>
+            <div class="cabecalho-formulario">
+                <h2 id="tituloFormulario">Nova roupa</h2>
+                <span id="indicadorEtapa">Etapa 1 de 3</span>
+            </div>
+
+            <ol class="progresso-formulario" aria-label="Etapas do cadastro">
+                <li data-indicador-etapa="1" aria-current="step">Identificação</li>
+                <li data-indicador-etapa="2">Responsável</li>
+                <li data-indicador-etapa="3">Detalhes</li>
+            </ol>
+
+            <p class="ajuda-formulario">Campos marcados com * são obrigatórios. A imagem é opcional.</p>
+
+            <fieldset class="etapa-formulario" data-etapa="1">
+                <legend>Identificação da peça</legend>
+
+                <div class="campos-formulario">
+                    <label class="campo-formulario">
+                        <span>Tipo *</span>
+                        <input type="text" id="inTipoRoupa" placeholder="Ex.: vestido, camisa" maxlength="100" required>
+                    </label>
+
+                    <label class="campo-formulario">
+                        <span>Cor *</span>
+                        <input type="text" id="inCorRoupa" list="listaCores" placeholder="Selecione ou digite"
+                            maxlength="50" required>
+                    </label>
+
+                    <label class="campo-formulario">
+                        <span>Tamanho *</span>
+                        <input type="text" id="inTamanhoRoupa" list="listaTamanhos" placeholder="Selecione ou digite"
+                            maxlength="30" required>
+                    </label>
+                </div>
+            </fieldset>
+
+            <fieldset class="etapa-formulario" data-etapa="2" hidden>
+                <legend>Responsável e posse</legend>
+
+                <div class="campos-formulario">
+                    <label class="campo-formulario">
+                        <span>Posse ou empréstimo *</span>
+
+                        <select id="slTipoPosse" required>
+                            <option value="">Selecione uma opção</option>
+                            <option value="Disponível">Disponível</option>
+                            <option value="Empréstimo para evento único">Empréstimo para evento único</option>
+                            <option value="Empréstimo para temporada">Empréstimo para temporada</option>
+                        </select>
+                    </label>
+
+                    <label class="campo-formulario">
+                        <span>Duração da posse</span>
+                        <input type="text" id="inDuracaoPosse" maxlength="100" disabled
+                            placeholder="Ex.: 1 semana">
+                    </label>
+
+                    <div id="camposResponsavelRoupa" class="campos-responsavel-roupa" hidden>
+                        <label class="campo-formulario">
+                            <span>Responsável atual *</span>
+                            <input type="text" id="inResponsavel" placeholder="Nome da pessoa responsável"
+                                maxlength="100" required>
+                        </label>
+
+                        <label class="campo-formulario">
+                            <span>CPF</span>
+                            <input type="text" id="inCpfPessoa" inputmode="numeric" maxlength="14"
+                                placeholder="000.000.000-00">
+                        </label>
+
+                        <label class="campo-formulario">
+                            <span>Telefone *</span>
+                            <input type="tel" id="inTelefonePessoa" inputmode="numeric" autocomplete="tel-national"
+                                maxlength="15" placeholder="(00) 00000-0000" aria-describedby="ajudaTelefone" required>
+                            <small id="ajudaTelefone" class="ajuda-campo">Digite o DDD e o telefone com 10 ou 11
+                                números.</small>
+                        </label>
+
+                        <label class="campo-formulario">
+                            <span>Email</span>
+                            <input type="email" id="inEmailPessoa" autocomplete="email" maxlength="254"
+                                placeholder="nome@exemplo.com">
+                        </label>
+
+                        <label class="campo-formulario campo-endereco">
+                            <span>Endereço</span>
+                            <input type="text" id="inEnderecoPessoa" autocomplete="street-address" maxlength="250">
+                        </label>
+                    </div>
+
+                </div>
+            </fieldset>
+
+            <fieldset class="etapa-formulario" data-etapa="3" hidden>
+                <legend>Imagem e observações</legend>
+                <div class="campos-formulario">
+                    <div class="campo-formulario campo-imagem">
+                        <span>Imagens (opcional)</span>
+
+                        <div class="acoes-imagem">
+                            <button id="btAbrirCamera" type="button">Tirar foto</button>
+                            <button id="btEnviarImagem" type="button" class="botao-secundario">Enviar imagem</button>
+                            <button id="btRemoverImagem" type="button" class="botao-secundario" hidden>Remover
+                                imagem</button>
+                        </div>
+
+                        <input id="inImagemArquivo" type="file" accept="image/*" hidden>
+
+                        <img id="previaImagem" class="previa-imagem" alt="Prévia da imagem da roupa" hidden>
+
+                        <span id="statusImagem" class="status-imagem" role="status" aria-live="polite">Nenhuma imagem
+                            selecionada.</span>
+                    </div>
+
+                    <label class="campo-formulario campo-descricao">
+                        <span>Descrição e observações *</span>
+
+                        <textarea id="inDescricaoRoupa" placeholder="Estado da peça, detalhes ou observações" rows="3"
+                            maxlength="1000" required></textarea>
+                    </label>
+                </div>
+            </fieldset>
+
+            <div class="acoes-formulario rodape-formulario">
+                <button id="btEtapaAnterior" type="button" class="botao-secundario" hidden>Voltar</button>
+                <button id="btCancelarEdicao" type="button" class="botao-secundario">Cancelar</button>
+                <button id="btProximaEtapa" type="button">Continuar</button>
+                <button id="btSalvarRoupa" type="submit" hidden>Salvar roupa</button>
+            </div>
+        </form>
+
+        <dialog id="dialogoCamera" class="dialogo-camera" aria-labelledby="tituloCamera">
+            <form method="dialog">
+                <h2 id="tituloCamera">Tirar foto da roupa</h2>
+                <video id="videoCamera" autoplay playsinline></video>
+
+                <div class="acoes-formulario">
+                    <button id="btCancelarCamera" type="submit" class="botao-secundario">Cancelar</button>
+                    <button id="btCapturarImagem" type="button">Capturar foto</button>
+                </div>
+            </form>
+        </dialog>
+
+        <section id="secaoLista" aria-labelledby="tituloLista" hidden>
+            <h2 id="tituloLista" class="titulo-lista">Registros do acervo <span id="contadorRegistros" class="contador-registros">—</span></h2>
+            <p class="descricao-lista">Consulte as peças e abra os detalhes para ver todas as informações.</p>
+            <div class="barra-listagem">
+                <label class="busca-rapida" for="inBuscaRapida">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5" /><path d="m16 16 4.5 4.5" /></svg>
+                    <span class="visualmente-oculto">Buscar no acervo</span>
+                    <input id="inBuscaRapida" type="search" placeholder="Buscar por peça, ID, cor ou responsável…" autocomplete="off">
+                </label>
+                <label class="filtro-situacao" for="slSituacaoLista">
+                    <span class="visualmente-oculto">Filtrar por situação</span>
+                    <select id="slSituacaoLista">
+                        <option value="todas">Todas as situações</option>
+                        <option value="disponivel">Disponíveis</option>
+                        <option value="emprestimo">Em empréstimo</option>
+                    </select>
+                </label>
+                <button id="btAtualizarLista" type="button" class="botao-atualizar" aria-label="Atualizar acervo">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" /><path d="M6 7a7 7 0 0 1 11.5-1L20 9M4 15l2.5 3A7 7 0 0 0 18 17" /></svg>
+                    <span>Atualizar</span>
+                </button>
+            </div>
+            <div class="colunas-listagem" aria-hidden="true"><span>Peça / identificação</span><span>Cor e tamanho</span><span>Situação</span><span>Responsável</span><span>Ações</span></div>
+            <div id="navegacaoLista" class="navegacao-lista" role="group" aria-label="Navegar pelas roupas cadastradas" hidden>
+                <button id="btRoupaAnterior" class="seta-card" type="button" aria-label="Roupa anterior" aria-controls="outLista">‹</button>
+                <span id="indicadorLista" class="indicador-lista" role="status" aria-live="polite" aria-atomic="true"></span>
+                <button id="btRoupaProxima" class="seta-card" type="button" aria-label="Próxima roupa" aria-controls="outLista">›</button>
+            </div>
+            <p id="ajudaCarrosselLista" class="ajuda-carrossel-lista" hidden>Deslize a foto para trocar de roupa.</p>
+            <div id="outLista" aria-live="polite"></div>
+            <div class="rodape-listagem"><span>Acervo de roupas · Circolo Trentino</span><span id="situacaoDados" role="status">Carregando acervo…</span></div>
+        </section>
+    </main>
+
+    <p id="statusAplicacao" class="visualmente-oculto" role="status" aria-live="polite" aria-atomic="true"><span id="textoStatusAplicacao"></span></p>
+
+    <script src="scripts/scriptEstilo.js"></script>
+    <script src="scripts/script.js"></script>
+</body>
+
+</html>
