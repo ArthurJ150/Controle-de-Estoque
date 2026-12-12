@@ -1,0 +1,93 @@
+/* Componentes do servidor local, com as mesmas paletas do acervo. */
+#btConta {
+    display: inline-flex;
+    gap: 6px;
+    min-height: 36px;
+    padding: 6px;
+    font-weight: 500;
+}
+#btConta:hover { color: var(--verde); }
+#btConta svg { width: 16px; height: 16px; }
+@media (min-width: 1101px) {
+    #btConta { background: transparent; }
+    #btConta:hover { color: #fff; background: var(--menu-ativo); }
+}
+@media (max-width: 1100px) {
+    #btConta span { display: none; }
+    #btConta { width: 40px; height: 40px; }
+    .acoes-cabecalho { gap: 6px; }
+}
+#conta, #historico {
+    width: min(460px, calc(100% - 24px));
+    max-height: calc(100dvh - 24px);
+    padding: 22px;
+    border-radius: 12px;
+    border: 1px solid var(--borda);
+    background: var(--superficie);
+    color: var(--texto);
+}
+#conta::backdrop, #historico::backdrop { background: rgba(12, 25, 20, 0.65); }
+#tituloConta { font-size: 1.1rem; margin: 0; }
+#fecharConta { min-height: 32px; padding: 4px 10px; font-size: 1.1rem; }
+#contextoConta, .classe-existente p { color: var(--texto-suave); overflow-wrap: anywhere; }
+#formConta { display: grid; gap: 15px; }
+#salvarConta, #novoUsuario { background: var(--verde); color: var(--texto-botao); border-color: var(--verde); }
+#avisoConta { margin-bottom: 0; color: var(--erro); }
+#avisoConta:empty { display: none; }
+#listaUsuarios { margin-bottom: 16px; }
+#listaUsuarios > div { display: flex; align-items: center; gap: 6px; padding-block: 8px; border-bottom: 1px solid var(--borda); }
+#listaUsuarios span { flex: 1; overflow-wrap: anywhere; }
+.campo-obrigatorio-classe input[type="checkbox"] {
+    width: 18px;
+    min-height: 18px;
+    padding: 0;
+    margin-inline: 0 6px;
+    accent-color: var(--verde);
+}
+.classe-existente { min-width: 0; overflow-wrap: anywhere; }
+.classe-existente > span { display: block; }
+.classe-existente p { font-size: 0.75rem; }
+#resumoEstoque { background: var(--destaque-suave); color: var(--verde); padding: 10px 14px; border-radius: 8px; font-weight: 600; }
+.classe-existente .botao-secundario { margin-top: 0; }
+.gestao-classe { margin-top: 8px; }
+.gestao-classe { display: flex; gap: 8px; flex-wrap: wrap; }
+.gestao-classe button, #listaUsuarios button { min-height: 32px; padding: 6px 9px; font-size: 0.75rem; }
+.gestao-classe button:last-child, .acoes-registro-classe .botao-excluir { color: var(--erro); }
+.campos-estoque { border-top: 1px solid var(--borda); padding-top: 18px; margin-top: 18px; }
+.registro-classe .estoque-registro { flex-basis: 100%; color: var(--verde); font-weight: 600; }
+@media (max-width: 1100px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+    #outLista, #outResultadoBusca:not(:empty) { display: flex; overflow-x: auto; }
+    #formRegistroClasse .area-registro-classe, .tela-inicial { min-height: 0; overflow-y: auto; }
+    .tela-inicial { margin: 0 auto; padding: 4px; }
+    .boas-vindas-inicio { margin-bottom: 8px; }
+    .boas-vindas-inicio h2 { font-size: 1.1rem; }
+    .acao-inicio { padding: 10px; min-height: 68px; }
+    .controles-classe { width: auto; padding: 0; border: 0; background: transparent; }
+    .identidade-acervo { flex-basis: 0; gap: 6px; padding: 4px; }
+    .barra-pagina { flex-wrap: nowrap; }
+    .acoes-principais button { padding-inline: 6px; }
+}
+@media (max-width: 760px) and (max-height: 600px) and (orientation: landscape) and (pointer: coarse) {
+    .acoes-principais button svg, .marca img, .icone-identidade-acervo { display: none; }
+    .cabecalho-conteudo, .acoes-cabecalho, .acoes-principais { gap: 3px; }
+    .acoes-principais button { font-size: 0.67rem; padding-inline: 4px; }
+    .acoes-principais button span { white-space: normal; }
+}
+body:not([data-papel]) > :is(main, header),
+body:not([data-papel="administrador"]) :is(#btInicioClasses, #btGerenciarClasses, #secaoClasses, .botao-excluir),
+body[data-papel="consulta"] :is(#btInicioCadastro, #btAdicionar, #btAdicionarRegistroClasse, .acoes-registro-classe, .acoes-card, .botao-editar-registro) {
+    display: none !important;
+}
+#avisoRede:not(:empty) {
+    position: fixed; bottom: 1rem; left: 50%; transform: translateX(-50%); z-index: 100;
+    background: var(--superficie); color: var(--texto); padding: 12px; border: 1px solid var(--borda);
+    border-radius: 10px; width: min(90%, 460px); text-align: center;
+}
+#avisoRede:empty { display: none; }
+#acoesConta, #filtrarHistorico { display: flex; flex-wrap: wrap; align-items: end; gap: 8px; }
+#historico { width: min(620px, calc(100% - 24px)); }
+#tituloHistorico { font-size: 1.1rem; }
+#eventosHistorico { list-style: none; padding: 0; }
+#eventosHistorico li { padding: 12px 0; border-bottom: 1px solid var(--borda); overflow-wrap: anywhere; }
+#eventosHistorico small { display: block; color: var(--texto-suave); }
+#conta [hidden], #historico [hidden] { display: none !important; }

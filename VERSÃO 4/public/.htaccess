@@ -1,0 +1,7 @@
+# Teste local pelo htdocs do XAMPP. Os modelos .conf da V4 usam AllowOverride None.
+Require ip 127.0.0.1 ::1
+Options -Indexes
+DirectoryIndex index.html
+php_value post_max_size 68M
+php_value memory_limit 384M
+php_flag display_errors Off
